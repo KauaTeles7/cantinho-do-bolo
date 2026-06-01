@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantinho do Bolo - Cardápio Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #fefaf0;
+        }
+        .font-title { font-family: 'Playfair Display', serif; }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid #3e2723;
+        }
+    </style>
+</head>
+<body class="pb-32 text-stone-800 min-h-screen relative">
+
+    <div class="absolute top-4 right-4 z-50">
+        <button onclick="autenticarAcessoAdmin()" class="bg-[#3e2723]/10 hover:bg-[#3e2723]/20 text-[#3e2723] w-10 h-10 rounded-full flex items-center justify-center transition shadow-sm">
+            ⚙️
+        </button>
+    </div>
+
+    <header class="bg-[#fbc02d] text-[#3e2723] pt-10 pb-12 rounded-b-[3rem] shadow-xl border-b-4 border-[#3e2723]">
+        <div class="max-w-md mx-auto text-center px-4">
+            <div class="inline-flex items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg mb-4 border-4 border-[#3e2723] overflow-hidden">
+                <img src="https://media-gru2-2.cdn.whatsapp.net/v/t61.24694-24/101813711_724158761686621_8829404859125215621_n.jpg?ccb=11-4&oh=01_Q5Aa4gFzleoBX5jHY6BHjGYC7CGtqJmVR_0n1Du4T5Q-mLBG8Q&oe=6A2A9C01&_nc_sid=5e03e0&_nc_cat=106" alt="Logo Cantinho do Bolo" class="w-full h-full object-cover">
+            </div>
+            <h1 class="text-3xl font-extrabold font-title tracking-tight">Cantinho do Bolo</h1>
+            <p class="text-[10px] font-bold bg-[#3e2723] text-[#fbc02d] tracking-widest uppercase inline-block px-4 py-1.5 rounded-full mt-2 shadow-sm">
+                Delícia Salgados & Bolos Caseiros
+            </p>
+            <p class="text-xs mt-4 font-medium opacity-90 italic">📍 Av. Vila Matias, 245 - Jd. Santa Rita, Guarulhos</p>
+        </div>
+    </header>
+
+    <section id="secao-admin-estoque" class="hidden max-w-md mx-auto px-4 -mt-6 relative z-30">
+        <div class="bg-[#3e2723] text-white p-5 rounded-2xl shadow-2xl border-2 border-[#fbc02d]">
+            <div class="flex justify-between items-center border-b border-white/10 pb-2 mb-3">
+                <h4 class="font-bold text-sm text-amber-300">⚙️ Controle de Estoque</h4>
+                <button onclick="fecharPainelEstoque()" class="text-[10px] bg-red-600 px-2 py-1 rounded font-bold">FECHAR</button>
+            </div>
+            <p class="text-[10px] text-stone-300 mb-3 uppercase">Desmarque o que acabou na cozinha:</p>
+            <div id="lista-gerenciamento-produtos" class="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto text-[11px]"></div>
+        </div>
+    </section>
+
+    <main class="max-w-md mx-auto p-4 mt-6 space-y-8">
+        
+        <section class="space-y-3">
+            <div class="flex justify-between items-end border-b-2 border-[#3e2723] pb-1.5">
+                <h2 class="text-xl font-extrabold font-title text-[#3e2723]">Tradicionais</h2>
+                <span class="bg-[#3e2723] text-[#fbc02d] text-xs font-bold px-3 py-1 rounded-lg">R$ 23,00</span>
+            </div>
+            <div class="grid gap-3" id="vitrine-tradicionais"></div>
+        </section>
+
+        <section class="space-y-3">
+            <div class="flex justify-between items-end border-b-2 border-[#3e2723] pb-1.5">
+                <h2 class="text-xl font-extrabold font-title text-[#3e2723]">Cremosos</h2>
+                <span class="bg-[#3e2723] text-[#fbc02d] text-xs font-bold px-3 py-1 rounded-lg">R$ 28,00</span>
+            </div>
+            <div class="grid gap-3" id="vitrine-cremosos"></div>
+        </section>
+
+        <section class="space-y-3">
+            <div class="flex justify-between items-end border-b-2 border-[#3e2723] pb-1.5">
+                <h2 class="text-xl font-extrabold font-title text-[#3e2723]">Com Cobertura</h2>
+                <span class="bg-[#3e2723] text-[#fbc02d] text-xs font-bold px-3 py-1 rounded-lg">R$ 35,00</span>
+            </div>
+            <div class="grid gap-3" id="vitrine-cobertura"></div>
+        </section>
+
+        <section class="bg-white p-6 rounded-3xl shadow-xl border border-stone-200 space-y-6">
+            <h2 class="text-2xl font-extrabold font-title text-[#3e2723] border-b pb-3">🛒 Seu Pedido</h2>
+            <div id="itens-carrinho" class="text-sm space-y-2.5"></div>
+            
+            <div class="flex justify-between font-black text-xl text-[#3e2723] border-t-2 border-dashed pt-3">
+                <span>Total:</span>
+                <span id="total-pedido">R$ 0,00</span>
+            </div>
+
+            <div class="space-y-4 pt-2 border-t">
+                <input type="text" id="form-nome" placeholder="Seu Nome Completo" class="w-full p-3 bg-stone-50 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#fbc02d]">
+                
+                <select id="form-entrega" onchange="manipularMudancaEntrega()" class="w-full p-3 bg-stone-50 border rounded-xl text-sm outline-none">
+                    <option value="Retirada">Vou retirar na Loja</option>
+                    <option value="Entrega">Quero Entrega (Delivery)</option>
+                </select>
+
+                <div id="bloco-endereco" class="hidden">
+                    <input type="text" id="form-endereco" placeholder="Endereço (Rua, nº, Bairro)" class="w-full p-3 bg-stone-50 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#fbc02d]">
+                </div>
+
+                <select id="form-pagamento" class="w-full p-3 bg-stone-50 border rounded-xl text-sm outline-none">
+                    <option value="Pix">Pagamento via Pix</option>
+                    <option value="Cartão">Cartão na Entrega</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+            </div>
+
+            <button onclick="dispararPedidoWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all uppercase text-sm">
+                Enviar Pedido via WhatsApp
+            </button>
+        </section>
+    </main>
+
+    <div class="fixed bottom-0 left-0 right-0 glass-nav z-40 px-6 py-4">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <p class="text-[10px] font-bold text-stone-400 uppercase">Subtotal</p>
+                <p id="carrinho-total-flutuante" class="text-xl font-black text-[#3e2723]">R$ 0,00</p>
+            </div>
+            <button onclick="rolarParaFormulario()" class="bg-[#fbc02d] text-[#3e2723] px-6 py-2.5 rounded-xl text-xs font-black uppercase shadow-md">
+                Finalizar ↓
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const SENHA_ADMIN = "Cantinhodobolo123";
+        const telefoneOficial = "5511964169104";
+
+        // BANCO DE DADOS: Altere o 'COLOQUE_LINK_DA_FOTO_AQUI' pelo nome da foto ou link de internet do bolo
+        const bancoDeProdutos = [
+            { id: "t1", nome: "Cenoura", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t2", nome: "Chocolate", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t3", nome: "Laranja", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t4", nome: "Leite condensado c/ Coco", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t5", nome: "Fubá", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t6", nome: "Fubá c/ goiabada", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t7", nome: "Milho", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t8", nome: "Banana", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t9", nome: "Arroz", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t10", nome: "Doce de leite", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t11", nome: "Formigueiro", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t12", nome: "Mesclado", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t13", nome: "Tradicional", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t14", nome: "Queijo", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "t15", nome: "Goiabada c/ Queijo", preco: 23, category: "tradicionais", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            
+            { id: "c1", nome: "Leite", preco: 28, category: "cremosos", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "c2", nome: "Milho", preco: 28, category: "cremosos", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "c3", nome: "Mandioca", preco: 28, category: "cremosos", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            
+            { id: "cb1", nome: "Limão", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "cb2", nome: "Cenoura c/ Chocolate", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "cb3", nome: "Cenoura c/ Gotas", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "cb4", nome: "Leite ninho", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "cb5", nome: "Maracujá", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" },
+            { id: "cb6", nome: "Churros", preco: 35, category: "cobertura", img: "COLOQUE_LINK_DA_FOTO_AQUI" }
+        ];
+
+        let carrinho = {};
+        let statusEstoque = {};
+
+        function inicializar() {
+            const salvo = localStorage.getItem('cantinho_estoque');
+            if(salvo) statusEstoque = JSON.parse(salvo);
+            else bancoDeProdutos.forEach(p => statusEstoque[p.id] = true);
+
+            renderizarAdmin();
+            renderizarCardapio();
+        }
+
+        function autenticarAcessoAdmin() {
+            const pass = prompt("Senha Administrativa:");
+            if(pass === SENHA_ADMIN) {
+                document.getElementById('secao-admin-estoque').classList.remove('hidden');
+            }
+        }
+
+        function fecharPainelEstoque() { document.getElementById('secao-admin-estoque').classList.add('hidden'); }
+
+        function alterarEstoque(id, checked) {
+            statusEstoque[id] = checked;
+            localStorage.setItem('cantinho_estoque', JSON.stringify(statusEstoque));
+            if(!checked) delete carrinho[id];
+            renderizarCardapio();
+            atualizarCarrinho();
+        }
+
+        function renderizarAdmin() {
+            const painel = document.getElementById('lista-gerenciamento-produtos');
+            painel.innerHTML = bancoDeProdutos.map(p => `
+                <label class="flex items-center gap-2 p-1">
+                    <input type="checkbox" ${statusEstoque[p.id] !== false ? 'checked' : ''} onchange="alterarEstoque('${p.id}', this.checked)">
+                    <span>${p.nome}</span>
+                </label>
+            `).join('');
+        }
+
+        function renderizarCardapio() {
+            const render = (containerId, cat) => {
+                const container = document.getElementById(containerId);
+                const itens = bancoDeProdutos.filter(p => p.category === cat);
+                container.innerHTML = itens.map(p => {
+                    const qtd = carrinho[p.id] ? carrinho[p.id].qtd : 0;
+                    
+                    // Se não tiver foto configurada, coloca o emoji de bolo de forma limpa
+                    const imagemSrc = p.img === "COLOQUE_LINK_DA_FOTO_AQUI" ? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'><text y='18' font-size='16'>🍰</text></svg>" : p.img;
+
+                    if(statusEstoque[p.id] === false) {
+                        return `<div class="bg-stone-100 p-2.5 rounded-xl border opacity-50 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 bg-stone-200 rounded-lg flex items-center justify-center font-bold grayscale">🍰</div>
+                                <span class="text-sm font-bold line-through text-stone-400">${p.nome}</span>
+                            </div>
+                            <span class="text-[10px] font-black text-red-600 bg-red-50 px-2 py-1 rounded">ESGOTADO</span>
+                        </div>`;
+                    }
+                    return `<div class="bg-white p-2.5 rounded-xl border shadow-sm flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <img src="${imagemSrc}" alt="${p.nome}" class="w-12 h-12 object-cover rounded-lg bg-stone-100 border border-stone-200">
+                            <span class="text-sm font-bold text-stone-800">${p.nome}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${qtd > 0 ? `<button onclick="add('${p.id}', -1)" class="w-7 h-7 bg-stone-100 rounded-lg font-bold">-</button>
+                            <span class="text-sm font-bold w-4 text-center">${qtd}</span>` : ''}
+                            <button onclick="add('${p.id}', 1)" class="w-7 h-7 bg-[#fbc02d] rounded-lg font-bold text-[#3e2723]">+</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+            render('vitrine-tradicionais', 'tradicionais');
+            render('vitrine-cremosos', 'cremosos');
+            render('vitrine-cobertura', 'cobertura');
+        }
+
+        function add(id, delta) {
+            if(!carrinho[id]) {
+                const p = bancoDeProdutos.find(x => x.id === id);
+                carrinho[id] = { nome: p.nome, preco: p.preco, qtd: 0 };
+            }
+            carrinho[id].qtd += delta;
+            if(carrinho[id].qtd <= 0) delete carrinho[id];
+            renderizarCardapio();
+            atualizarCarrinho();
+        }
+
+        function atualizarCarrinho() {
+            const container = document.getElementById('itens-carrinho');
+            const chaves = Object.keys(carrinho);
+            let total = 0;
+            
+            if(chaves.length === 0) {
+                container.innerHTML = '<p class="text-stone-400 italic text-center">Nenhum bolo selecionado...</p>';
+            } else {
+                container.innerHTML = chaves.map(k => {
+                    const i = carrinho[k];
+                    total += i.preco * i.qtd;
+                    return `<div class="flex justify-between bg-stone-50 p-2 rounded-lg text-xs">
+                        <span><b>${i.qtd}x</b> Bolo de ${i.nome}</span>
+                        <span class="font-bold">R$ ${(i.preco * i.qtd).toFixed(2)}</span>
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('total-pedido').innerText = `R$ ${total.toFixed(2)}`;
+            document.getElementById('carrinho-total-flutuante').innerText = `R$ ${total.toFixed(2)}`;
+        }
+
+        function manipularMudancaEntrega() {
+            const tipo = document.getElementById('form-entrega').value;
+            document.getElementById('bloco-endereco').classList.toggle('hidden', tipo !== 'Entrega');
+        }
+
+        function rolarParaFormulario() { document.getElementById('form-nome').scrollIntoView({ behavior: 'smooth' }); }
+
+        function dispararPedidoWhatsApp() {
+            const nome = document.getElementById('form-nome').value;
+            const entrega = document.getElementById('form-entrega').value;
+            const end = document.getElementById('form-endereco').value;
+            const chaves = Object.keys(carrinho);
+            
+            if(chaves.length === 0 || !nome) return alert("Por favor, informe seu nome e escolha pelo menos um bolo!");
+
+            let msg = `*🍰 NOVO PEDIDO - CANTINHO DO BOLO*\n`;
+            msg += `===================================\n`;
+            msg += `👤 *Cliente:* ${nome}\n`;
+            msg += `🛵 *Método:* ${entrega === 'Entrega' ? 'Delivery (Entrega)' : 'Retirada na Loja'}\n`;
+            if(entrega === 'Entrega') msg += `📍 *Endereço:* ${end}\n`;
+            msg += `===================================\n\n`;
+            msg += `*📦 BOLOS PEDIDOS:*\n`;
+            
+            let total = 0;
+            chaves.forEach(k => {
+                const i = carrinho[k];
+                msg += `• *${i.qtd}x* Bolo de ${i.nome} _(R$ ${(i.preco * i.qtd).toFixed(2)})_\n`;
+                total += i.preco * i.qtd;
+            });
+            msg += `\n===================================\n`;
+            msg += `💰 *TOTAL DOS BOLOS:* R$ ${total.toFixed(2)}\n`;
+            msg += `===================================\n\n`;
+            msg += `_👉 Aguardando aprovação e chave Pix pela loja._`;
+
+            window.open(`https://api.whatsapp.com/send?phone=${telefoneOficial}&text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        inicializar();
+    </script>
+</body>
+</html>
